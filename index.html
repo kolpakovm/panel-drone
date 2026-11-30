@@ -77,7 +77,9 @@ window.DC_REMOTE = true;
 (function () {
   let lastText = '', password = '';
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  const remembered = () => { try { return localStorage.getItem('dc-key') || ''; } catch (e) { return ''; } };
+  const remembered = () => { try { return localStorage.getItem('dc-key') || sessionStorage.getItem('dc-key') || ''; } catch (e) { return ''; } };
+  // Пока вкладка открыта, после перезагрузки страницы пароль не спрашивается снова.
+  const forTab = v => { try { v ? sessionStorage.setItem('dc-key', v) : sessionStorage.removeItem('dc-key'); } catch (e) {} };
   const remember = v => { try { v ? localStorage.setItem('dc-key', v) : localStorage.removeItem('dc-key'); } catch (e) {} };
   async function open(text, pass) {
     const p = JSON.parse(text), salt = b64(p.salt), iv = b64(p.iv), data = b64(p.data), mac = b64(p.mac);
@@ -113,8 +115,9 @@ window.DC_REMOTE = true;
     let text;
     try { text = await download(); } catch (e) { msg('Не удалось загрузить данные. Проверь интернет.'); return; }
     try { window.DRONE_COACH_DATA = await open(text, pass); }
-    catch (e) { remember(''); msg(window.crypto && crypto.subtle ? 'Пароль не подошёл.' : 'Открой страницу по https.'); return; }
+    catch (e) { remember(''); forTab(''); msg(window.crypto && crypto.subtle ? 'Пароль не подошёл.' : 'Открой страницу по https.'); return; }
     lastText = text; password = pass;
+    forTab(pass);
     if (keep) remember(pass);
     gate.remove();
     if (typeof load === 'function') load();
@@ -185,5 +188,5 @@ document.addEventListener('pointerdown',e=>{const h=e.target.closest('.hit');if(
 document.addEventListener('focusin',e=>{if(e.target.matches('.hit:focus-visible')){const r=e.target.getBoundingClientRect();showTip(e.target,r.left,r.top+20)}});
 document.addEventListener('focusout',()=>tip.classList.add('hidden'));
 document.addEventListener('click',e=>{const mt=e.target.closest('[data-maptab]');if(mt){mapTab=+mt.dataset.maptab;store('map',mapTab);renderTabs();renderRankings();renderProgress();return}const m=e.target.closest('[data-mode]');if(m){mode=m.dataset.mode;store('mode',mode);renderModes();renderRankings();renderProgress();return}const p=e.target.closest('[data-pilot]');if(p){selected=p.dataset.pilot;store('pilot',selected);renderProgress();if(p.dataset.jump)$('#progress').scrollIntoView({behavior:'smooth'})}});
-$('#refresh').addEventListener('click',refreshData);load();setInterval(refreshData,window.DC_REMOTE?60000:15000);</script></body></html>
+$('#refresh').addEventListener('click',()=>{$('#refresh').textContent='Обновляю…';location.reload()});load();setInterval(refreshData,window.DC_REMOTE?60000:15000);</script></body></html>
 
