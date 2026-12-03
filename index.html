@@ -139,7 +139,7 @@ const $=s=>document.querySelector(s);let current=null;
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function date(v,short=false){if(!v)return '—';let d=new Date(v);if(isNaN(d))return v;return short?d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'}):d.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
 function store(k,v){try{if(v===undefined)return localStorage.getItem('dc-'+k);localStorage.setItem('dc-'+k,v)}catch(e){return null}}
-let mode='day',selected=store('pilot');
+let mode=['all','day'].includes(store('mode'))?store('mode'):'prev',selected=store('pilot');
 const num=v=>parseFloat(String(v).replace(',','.')),abs3=v=>String(+Math.abs(v).toFixed(3));
 function snapsOf(map){return [...new Set((current.history||[]).filter(h=>h.map===map).map(h=>h.exportedAt))].sort()}
 function pointsOf(pilot,map){return (current.points||[]).filter(p=>p.pilot===pilot&&p.map===map)}
